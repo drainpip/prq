@@ -16,28 +16,17 @@ const baseUrl = Astro.url.origin;
 
     <div class="setup-form">
       <label>
-        <span>Account type</span>
-        <select id="account-type">
-          <option value="org">Organization</option>
-          <option value="personal">Personal account</option>
-        </select>
-      </label>
-
-      <label id="org-field">
-        <span>Organization name</span>
-        <input type="text" id="org-name" placeholder="my-org" required />
-      </label>
-
-      <label>
         <span>Base URL</span>
         <input type="text" id="base-url" value={baseUrl} />
         <small>Where prq is accessible. Change this if you're behind a tunnel or proxy.</small>
       </label>
 
-      <form id="manifest-form" method="post" action="">
+      <form id="manifest-form" method="post" action="https://github.com/settings/apps/new">
         <input type="hidden" name="manifest" id="manifest-input" />
         <button type="submit" class="setup-button">Create GitHub App</button>
       </form>
+
+      <p class="setup-hint">You'll name the app on GitHub, then pick which org to install it on.</p>
     </div>
 
     <details class="setup-alt">
@@ -52,17 +41,9 @@ const baseUrl = Astro.url.origin;
 </Layout>
 
 <script>
-  const accountType = document.getElementById('account-type') as HTMLSelectElement;
-  const orgField = document.getElementById('org-field') as HTMLElement;
-  const orgName = document.getElementById('org-name') as HTMLInputElement;
   const form = document.getElementById('manifest-form') as HTMLFormElement;
   const manifestInput = document.getElementById('manifest-input') as HTMLInputElement;
   const baseUrlInput = document.getElementById('base-url') as HTMLInputElement;
-
-  accountType.addEventListener('change', () => {
-    orgField.style.display = accountType.value === 'org' ? '' : 'none';
-    orgName.required = accountType.value === 'org';
-  });
 
   form.addEventListener('submit', () => {
     const base = baseUrlInput.value.replace(/\/$/, '');
@@ -86,12 +67,6 @@ const baseUrl = Astro.url.origin;
     };
 
     manifestInput.value = JSON.stringify(manifest);
-
-    if (accountType.value === 'org') {
-      form.action = `https://github.com/organizations/${orgName.value}/settings/apps/new`;
-    } else {
-      form.action = 'https://github.com/settings/apps/new';
-    }
   });
 </script>
 
@@ -105,7 +80,7 @@ const baseUrl = Astro.url.origin;
     margin-bottom: 0.5rem;
   }
 
-  p {
+  .setup-page > p {
     color: var(--pds-color-text-secondary, #666);
     margin-bottom: 1.5rem;
   }
@@ -127,8 +102,7 @@ const baseUrl = Astro.url.origin;
     font-size: 0.875rem;
   }
 
-  .setup-form input,
-  .setup-form select {
+  .setup-form input {
     padding: 0.5rem;
     border: 1px solid var(--pds-color-border-default, #e0e0e0);
     border-radius: 4px;
@@ -153,6 +127,12 @@ const baseUrl = Astro.url.origin;
 
   .setup-button:hover {
     opacity: 0.9;
+  }
+
+  .setup-hint {
+    font-size: 0.8125rem;
+    color: var(--pds-color-text-secondary, #666);
+    margin: 0;
   }
 
   .setup-alt {
