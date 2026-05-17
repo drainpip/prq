@@ -1,0 +1,60 @@
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.stat-card {
+  border: 1px solid var(--pds-color-border-default, #e0e0e0);
+  border-radius: 8px;
+  padding: 1.25rem;
+  text-align: center;
+}
+
+.stat-card__value {
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.stat-card__label {
+  font-size: 0.8125rem;
+  color: var(--pds-color-text-secondary, #666);
+  margin-top: 0.25rem;
+}
+
+.activity-list {
+  list-style: none;
+  padding: 0;
+}
+
+.activity-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--pds-color-border-default, #e0e0e0);
+  font-size: 0.875rem;
+}
+
+.activity-type {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  padding: 0.125rem 0.5rem;
+  border-radius: 4px;
+  background: var(--pds-color-background-secondary, #f0f0f0);
+  white-space: nowrap;
+}
+
+.activity-time {
+  margin-left: auto;
+  color: var(--pds-color-text-secondary, #666);
+  white-space: nowrap;
+}
+
+.no-activity {
+  color: var(--pds-color-text-secondary, #666);
+  text-align: center;
+  padding: 2rem 0;
+}

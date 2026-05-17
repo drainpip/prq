@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import RepoSelector from './RepoSelector';
+import '../styles/settings.css';
 
 interface Settings {
   user: { notifyViaGithub: boolean; available: boolean };
