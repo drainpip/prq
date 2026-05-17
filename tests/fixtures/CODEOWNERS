@@ -1,0 +1,12 @@
+# Global fallback
+* @org/core-team
+
+# Frontend
+*.tsx @org/frontend-team
+/src/components/ @alice @bob
+
+# Docs
+/docs/ @org/docs-team
+
+# API layer
+/src/api/ @charlie @org/backend-team
