@@ -7,6 +7,24 @@ if (isGithubConfigured()) {
 }
 
 const baseUrl = Astro.url.origin;
+const manifest = JSON.stringify({
+  name: 'prq',
+  url: baseUrl,
+  redirect_url: `${baseUrl}/api/setup/callback`,
+  setup_url: `${baseUrl}/api/setup/install`,
+  callback_urls: [`${baseUrl}/api/auth/callback`],
+  public: false,
+  default_permissions: {
+    pull_requests: 'read',
+    contents: 'read',
+    members: 'read',
+  },
+  default_events: [
+    'pull_request',
+    'pull_request_review',
+    'pull_request_review_comment',
+  ],
+});
 ---
 
 <Layout title="Setup">
@@ -22,7 +40,7 @@ const baseUrl = Astro.url.origin;
       </label>
 
       <form id="manifest-form" method="post" action="https://github.com/settings/apps/new">
-        <input type="hidden" name="manifest" id="manifest-input" />
+        <input type="hidden" name="manifest" id="manifest-input" value={manifest} />
         <button type="submit" class="setup-button">Create GitHub App</button>
       </form>
 
@@ -41,13 +59,12 @@ const baseUrl = Astro.url.origin;
 </Layout>
 
 <script>
-  const form = document.getElementById('manifest-form') as HTMLFormElement;
   const manifestInput = document.getElementById('manifest-input') as HTMLInputElement;
   const baseUrlInput = document.getElementById('base-url') as HTMLInputElement;
 
-  form.addEventListener('submit', () => {
+  function updateManifest() {
     const base = baseUrlInput.value.replace(/\/$/, '');
-    const manifest = {
+    manifestInput.value = JSON.stringify({
       name: 'prq',
       url: base,
       redirect_url: `${base}/api/setup/callback`,
@@ -64,10 +81,10 @@ const baseUrl = Astro.url.origin;
         'pull_request_review',
         'pull_request_review_comment',
       ],
-    };
+    });
+  }
 
-    manifestInput.value = JSON.stringify(manifest);
-  });
+  baseUrlInput.addEventListener('input', updateManifest);
 </script>
 
 <style>
