@@ -1,0 +1,57 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+const user = Astro.locals.user;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} | prq</title>
+    <link rel="stylesheet" href="https://pds-react.pantheon.io/v1/mcp/css/pds-core.css" />
+  </head>
+  <body>
+    <header>
+      <nav class="prq-container">
+        <a href={user ? '/queue' : '/'}>prq</a>
+        {user && (
+          <>
+            <a href="/queue">Queue</a>
+            <a href="/my-reviews">My Reviews</a>
+            <a href="/settings">Settings</a>
+            <span>{user.login}</span>
+          </>
+        )}
+      </nav>
+    </header>
+    <main class="prq-container">
+      <slot />
+    </main>
+  </body>
+</html>
+
+<style>
+  header {
+    border-bottom: 1px solid var(--pds-color-border-default, #e0e0e0);
+    padding: 1rem 0;
+  }
+
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  nav a:first-child {
+    font-weight: 700;
+    font-size: 1.25rem;
+    margin-right: auto;
+  }
+</style>

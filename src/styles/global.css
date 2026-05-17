@@ -1,0 +1,12 @@
+body {
+  font-family: var(--pds-font-family-default, system-ui, sans-serif);
+  background: var(--pds-color-background-default, #fff);
+  color: var(--pds-color-text-default, #1a1a1a);
+  margin: 0;
+}
+
+.prq-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}

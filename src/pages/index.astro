@@ -1,17 +1,53 @@
 ---
+import Layout from '../components/Layout.astro';
 
+if (Astro.locals.user) {
+  return Astro.redirect('/queue');
+}
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<Layout title="Login">
+  <div class="login-page">
+    <h1>prq</h1>
+    <p>A queue for your pull requests. Stop nagging, start shipping.</p>
+    <a href="/api/auth/login" class="login-button">Sign in with GitHub</a>
+  </div>
+</Layout>
+
+<style>
+  .login-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 60vh;
+    text-align: center;
+  }
+
+  h1 {
+    font-size: 3rem;
+    margin-bottom: 0.5rem;
+  }
+
+  p {
+    font-size: 1.25rem;
+    color: var(--pds-color-text-secondary, #666);
+    margin-bottom: 2rem;
+  }
+
+  .login-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    background: var(--pds-color-background-inverse, #1a1a1a);
+    color: var(--pds-color-text-inverse, #fff);
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .login-button:hover {
+    opacity: 0.9;
+  }
+</style>
