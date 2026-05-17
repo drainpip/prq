@@ -28,3 +28,6 @@ pnpm-debug.log*
 
 # local database
 local.db
+
+# drizzle migrations
+drizzle/
