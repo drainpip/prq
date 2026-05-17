@@ -4,10 +4,18 @@ import { config } from './lib/config';
 import { db } from './lib/db/client';
 import { users } from './lib/db/schema';
 import { eq } from 'drizzle-orm';
+import { startPolling } from './lib/polling';
+
+let pollingStarted = false;
 
 const PUBLIC_PATHS = ['/', '/api/auth/login', '/api/auth/callback', '/api/webhooks/github'];
 
 export const onRequest = defineMiddleware(async (context, next) => {
+  if (!pollingStarted) {
+    startPolling();
+    pollingStarted = true;
+  }
+
   const { pathname } = context.url;
 
   if (PUBLIC_PATHS.includes(pathname) || pathname.startsWith('/docs')) {
