@@ -1,0 +1,16 @@
+---
+import Layout from '../components/Layout.astro';
+import QueueView from '../components/QueueView';
+import { config } from '../lib/config';
+---
+
+<Layout title="Queue">
+  <h1>Queue</h1>
+  <QueueView client:load staleThresholdHours={config.staleThresholdHours} />
+</Layout>
+
+<style>
+  h1 {
+    margin: 1.5rem 0;
+  }
+</style>
