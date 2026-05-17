@@ -1,0 +1,13 @@
+services:
+  prq:
+    build: .
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    volumes:
+      - prq-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  prq-data:
