@@ -4,6 +4,7 @@ import { eq, and } from 'drizzle-orm';
 import { fetchOpenPRs, fetchCodeowners } from './github/app';
 import { sseBroker } from './sse';
 import { config } from './config';
+import { isGithubConfigured } from './app-config';
 
 let interval: ReturnType<typeof setInterval> | null = null;
 let running = false;
@@ -61,7 +62,7 @@ async function syncRepo(org: { login: string }, repo: { id: number; githubId: nu
 }
 
 async function poll() {
-  if (running) return;
+  if (running || !isGithubConfigured()) return;
   running = true;
 
   try {

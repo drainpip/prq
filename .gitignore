@@ -29,5 +29,8 @@ pnpm-debug.log*
 # local database
 local.db
 
+# auto-generated session secret
+.prq-secret
+
 # drizzle migrations
 drizzle/

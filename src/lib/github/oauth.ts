@@ -1,4 +1,4 @@
-import { config } from '../config';
+import { getGithubConfig } from '../app-config';
 
 const GITHUB_AUTHORIZE_URL = 'https://github.com/login/oauth/authorize';
 const GITHUB_TOKEN_URL = 'https://github.com/login/oauth/access_token';
@@ -7,8 +7,9 @@ const GITHUB_USER_URL = 'https://api.github.com/user';
 const SCOPES = ['read:org', 'read:user'];
 
 export function getAuthorizationUrl(state: string): string {
+  const gh = getGithubConfig();
   const params = new URLSearchParams({
-    client_id: config.github.clientId,
+    client_id: gh.clientId,
     scope: SCOPES.join(' '),
     state,
   });
@@ -16,6 +17,7 @@ export function getAuthorizationUrl(state: string): string {
 }
 
 export async function exchangeCodeForToken(code: string): Promise<string> {
+  const gh = getGithubConfig();
   const response = await fetch(GITHUB_TOKEN_URL, {
     method: 'POST',
     headers: {
@@ -23,8 +25,8 @@ export async function exchangeCodeForToken(code: string): Promise<string> {
       Accept: 'application/json',
     },
     body: JSON.stringify({
-      client_id: config.github.clientId,
-      client_secret: config.github.clientSecret,
+      client_id: gh.clientId,
+      client_secret: gh.clientSecret,
       code,
     }),
   });

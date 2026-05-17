@@ -1,0 +1,174 @@
+---
+import Layout from '../components/Layout.astro';
+import { isGithubConfigured } from '../lib/app-config';
+
+if (isGithubConfigured()) {
+  return Astro.redirect('/');
+}
+
+const baseUrl = Astro.url.origin;
+---
+
+<Layout title="Setup">
+  <div class="setup-page">
+    <h1>Set up prq</h1>
+    <p>Create a GitHub App to connect prq to your repositories. This takes about 30 seconds.</p>
+
+    <div class="setup-form">
+      <label>
+        <span>Account type</span>
+        <select id="account-type">
+          <option value="org">Organization</option>
+          <option value="personal">Personal account</option>
+        </select>
+      </label>
+
+      <label id="org-field">
+        <span>Organization name</span>
+        <input type="text" id="org-name" placeholder="my-org" required />
+      </label>
+
+      <label>
+        <span>Base URL</span>
+        <input type="text" id="base-url" value={baseUrl} />
+        <small>Where prq is accessible. Change this if you're behind a tunnel or proxy.</small>
+      </label>
+
+      <form id="manifest-form" method="post" action="">
+        <input type="hidden" name="manifest" id="manifest-input" />
+        <button type="submit" class="setup-button">Create GitHub App</button>
+      </form>
+    </div>
+
+    <details class="setup-alt">
+      <summary>Prefer manual setup?</summary>
+      <p>
+        You can also configure prq with environment variables. Create a <code>.env</code> file
+        from <code>.env.example</code> and set your GitHub App credentials. See the
+        <a href="/docs/configuration">configuration docs</a> for details.
+      </p>
+    </details>
+  </div>
+</Layout>
+
+<script>
+  const accountType = document.getElementById('account-type') as HTMLSelectElement;
+  const orgField = document.getElementById('org-field') as HTMLElement;
+  const orgName = document.getElementById('org-name') as HTMLInputElement;
+  const form = document.getElementById('manifest-form') as HTMLFormElement;
+  const manifestInput = document.getElementById('manifest-input') as HTMLInputElement;
+  const baseUrlInput = document.getElementById('base-url') as HTMLInputElement;
+
+  accountType.addEventListener('change', () => {
+    orgField.style.display = accountType.value === 'org' ? '' : 'none';
+    orgName.required = accountType.value === 'org';
+  });
+
+  form.addEventListener('submit', () => {
+    const base = baseUrlInput.value.replace(/\/$/, '');
+    const manifest = {
+      name: 'prq',
+      url: base,
+      redirect_url: `${base}/api/setup/callback`,
+      setup_url: `${base}/api/setup/install`,
+      callback_urls: [`${base}/api/auth/callback`],
+      public: false,
+      default_permissions: {
+        pull_requests: 'read',
+        contents: 'read',
+        members: 'read',
+      },
+      default_events: [
+        'pull_request',
+        'pull_request_review',
+        'pull_request_review_comment',
+      ],
+    };
+
+    manifestInput.value = JSON.stringify(manifest);
+
+    if (accountType.value === 'org') {
+      form.action = `https://github.com/organizations/${orgName.value}/settings/apps/new`;
+    } else {
+      form.action = 'https://github.com/settings/apps/new';
+    }
+  });
+</script>
+
+<style>
+  .setup-page {
+    max-width: 480px;
+    margin: 2rem auto;
+  }
+
+  h1 {
+    margin-bottom: 0.5rem;
+  }
+
+  p {
+    color: var(--pds-color-text-secondary, #666);
+    margin-bottom: 1.5rem;
+  }
+
+  .setup-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .setup-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .setup-form label span {
+    font-weight: 600;
+    font-size: 0.875rem;
+  }
+
+  .setup-form input,
+  .setup-form select {
+    padding: 0.5rem;
+    border: 1px solid var(--pds-color-border-default, #e0e0e0);
+    border-radius: 4px;
+    font-size: 1rem;
+  }
+
+  .setup-form small {
+    color: var(--pds-color-text-secondary, #666);
+    font-size: 0.75rem;
+  }
+
+  .setup-button {
+    padding: 0.75rem 1.5rem;
+    background: var(--pds-color-background-inverse, #1a1a1a);
+    color: var(--pds-color-text-inverse, #fff);
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+
+  .setup-button:hover {
+    opacity: 0.9;
+  }
+
+  .setup-alt {
+    margin-top: 2rem;
+    font-size: 0.875rem;
+    color: var(--pds-color-text-secondary, #666);
+  }
+
+  .setup-alt summary {
+    cursor: pointer;
+  }
+
+  .setup-alt code {
+    background: var(--pds-color-background-secondary, #f0f0f0);
+    padding: 0.125rem 0.375rem;
+    border-radius: 3px;
+    font-size: 0.8125rem;
+  }
+</style>

@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { config } from '../../../lib/config';
+import { getGithubConfig } from '../../../lib/app-config';
 import { db } from '../../../lib/db/client';
 import { repos, pullRequests, reviewActivity, users, assignments } from '../../../lib/db/schema';
 import { eq } from 'drizzle-orm';
@@ -24,7 +24,8 @@ export const POST: APIRoute = async ({ request }) => {
   const signature = request.headers.get('x-hub-signature-256');
   const event = request.headers.get('x-github-event');
 
-  if (!verifySignature(body, signature, config.github.webhookSecret)) {
+  const gh = getGithubConfig();
+  if (!verifySignature(body, signature, gh.webhookSecret)) {
     return new Response('Invalid signature', { status: 401 });
   }
 

@@ -67,6 +67,12 @@ export const reviewActivity = sqliteTable('review_activity', {
   githubTimestamp: integer('github_timestamp', { mode: 'timestamp' }).notNull(),
 });
 
+export const appConfig = sqliteTable('app_config', {
+  key: text('key').primaryKey(),
+  value: text('value').notNull(),
+  createdAt: integer('created_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
+});
+
 export type UserSelect = typeof users.$inferSelect;
 export type PRSelect = typeof pullRequests.$inferSelect;
 export type AssignmentSelect = typeof assignments.$inferSelect;

@@ -1,0 +1,65 @@
+---
+import Layout from '../../components/Layout.astro';
+import { isGithubConfigured } from '../../lib/app-config';
+import { db } from '../../lib/db/client';
+import { appConfig } from '../../lib/db/schema';
+import { eq } from 'drizzle-orm';
+
+if (isGithubConfigured()) {
+  return Astro.redirect('/');
+}
+
+const slugRow = await db.select().from(appConfig).where(eq(appConfig.key, 'github_app_slug')).get();
+const appSlug = slugRow?.value ?? 'prq';
+---
+
+<Layout title="Install App">
+  <div class="install-page">
+    <h1>Almost there</h1>
+    <p>Your GitHub App has been created. Now install it on your organization or account to grant prq access to your repositories.</p>
+
+    <a href={`https://github.com/apps/${appSlug}/installations/new`} class="install-button">
+      Install on GitHub
+    </a>
+
+    <p class="hint">
+      After installing, GitHub will redirect you back here to complete setup.
+    </p>
+  </div>
+</Layout>
+
+<style>
+  .install-page {
+    max-width: 480px;
+    margin: 2rem auto;
+    text-align: center;
+  }
+
+  h1 {
+    margin-bottom: 0.5rem;
+  }
+
+  p {
+    color: var(--pds-color-text-secondary, #666);
+  }
+
+  .install-button {
+    display: inline-block;
+    padding: 0.75rem 1.5rem;
+    background: var(--pds-color-background-inverse, #1a1a1a);
+    color: var(--pds-color-text-inverse, #fff);
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1rem;
+    margin: 1.5rem 0;
+  }
+
+  .install-button:hover {
+    opacity: 0.9;
+  }
+
+  .hint {
+    font-size: 0.875rem;
+  }
+</style>

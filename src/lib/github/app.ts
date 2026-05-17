@@ -1,21 +1,26 @@
 import { Octokit } from 'octokit';
 import { createAppAuth } from '@octokit/auth-app';
-import { config } from '../config';
+import { getGithubConfig } from '../app-config';
 
 let installationOctokit: Octokit | null = null;
 
 export function getInstallationOctokit(): Octokit {
   if (!installationOctokit) {
+    const gh = getGithubConfig();
     installationOctokit = new Octokit({
       authStrategy: createAppAuth,
       auth: {
-        appId: config.github.appId,
-        privateKey: config.github.privateKey,
-        installationId: config.github.installationId,
+        appId: gh.appId,
+        privateKey: gh.privateKey,
+        installationId: gh.installationId,
       },
     });
   }
   return installationOctokit;
+}
+
+export function resetInstallationOctokit(): void {
+  installationOctokit = null;
 }
 
 export async function fetchOpenPRs(owner: string, repo: string) {
