@@ -7,13 +7,19 @@ if (isGithubConfigured()) {
 }
 
 const baseUrl = Astro.url.origin;
+const isLocal = /localhost|127\.0\.0\.1/.test(baseUrl);
+const webhookUrl = isLocal ? 'https://example.com/webhook-placeholder' : `${baseUrl}/api/webhooks/github`;
 const manifest = JSON.stringify({
-  name: 'prq',
+  name: 'prq-app',
   url: baseUrl,
+  hook_attributes: {
+    url: webhookUrl,
+    active: !isLocal,
+  },
   redirect_url: `${baseUrl}/api/setup/callback`,
   setup_url: `${baseUrl}/api/setup/install`,
   callback_urls: [`${baseUrl}/api/auth/callback`],
-  public: false,
+  public: true,
   default_permissions: {
     pull_requests: 'read',
     contents: 'read',
@@ -64,13 +70,19 @@ const manifest = JSON.stringify({
 
   function updateManifest() {
     const base = baseUrlInput.value.replace(/\/$/, '');
+    const local = /localhost|127\.0\.0\.1/.test(base);
+    const hookUrl = local ? 'https://example.com/webhook-placeholder' : `${base}/api/webhooks/github`;
     manifestInput.value = JSON.stringify({
-      name: 'prq',
+      name: 'prq-app',
       url: base,
+      hook_attributes: {
+        url: hookUrl,
+        active: !local,
+      },
       redirect_url: `${base}/api/setup/callback`,
       setup_url: `${base}/api/setup/install`,
       callback_urls: [`${base}/api/auth/callback`],
-      public: false,
+      public: true,
       default_permissions: {
         pull_requests: 'read',
         contents: 'read',

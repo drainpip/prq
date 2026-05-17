@@ -35,28 +35,26 @@ export const onRequest = defineMiddleware(async (context, next) => {
     pollingStarted = true;
   }
 
-  if (PUBLIC_PATHS.includes(pathname) || pathname.startsWith('/docs')) {
-    context.locals.user = null;
-    return next();
-  }
-
+  context.locals.user = null;
   const sessionToken = context.cookies.get('session')?.value;
-  if (!sessionToken) {
+  if (sessionToken) {
+    const userId = verifySession(sessionToken, config.sessionSecret);
+    if (userId !== null) {
+      const user = await db.select().from(users).where(eq(users.id, userId)).get();
+      if (user) {
+        context.locals.user = user;
+      } else {
+        context.cookies.delete('session', { path: '/' });
+      }
+    } else {
+      context.cookies.delete('session', { path: '/' });
+    }
+  }
+
+  const isPublic = PUBLIC_PATHS.includes(pathname) || pathname.startsWith('/docs');
+  if (!context.locals.user && !isPublic) {
     return context.redirect('/');
   }
 
-  const userId = verifySession(sessionToken, config.sessionSecret);
-  if (userId === null) {
-    context.cookies.delete('session', { path: '/' });
-    return context.redirect('/');
-  }
-
-  const user = await db.select().from(users).where(eq(users.id, userId)).get();
-  if (!user) {
-    context.cookies.delete('session', { path: '/' });
-    return context.redirect('/');
-  }
-
-  context.locals.user = user;
   return next();
 });
